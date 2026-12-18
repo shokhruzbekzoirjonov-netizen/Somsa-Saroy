@@ -19,7 +19,6 @@ function parseOrder(body) {
   if (clean(body.website, 50)) return { honeypot: true }; // botlar to'ldiradigan yashirin maydon
   const name = clean(body.name, 60);
   const phone = clean(body.phone, 25);
-  const time = clean(body.time, 10);
   const comment = clean(body.comment, 300);
   if (!name) return { error: 'Ismingizni kiriting.' };
   if (phone.replace(/\D/g, '').length < 7) return { error: "Telefon raqamini to'g'ri kiriting." };
@@ -30,7 +29,7 @@ function parseOrder(body) {
     price: Math.min(10_000_000, Math.max(0, Number(i.price) || 0)),
   }));
   if (items.some((i) => !i.name || !i.qty)) return { error: "Savatcha noto'g'ri." };
-  return { name, phone, time, comment, items };
+  return { name, phone, comment, items };
 }
 
 function orderMessage(o) {
@@ -44,7 +43,6 @@ function orderMessage(o) {
     `💰 <b>Jami: ${money(total)}</b>`,
     `👤 ${esc(o.name)}`,
     `📞 ${esc(o.phone)}`,
-    `🕒 Olib ketish: ${esc(o.time || 'imkon qadar tez')}`,
     ...(o.comment ? [`💬 ${esc(o.comment)}`] : []),
     '',
     `<i>${esc(when)}</i>`,

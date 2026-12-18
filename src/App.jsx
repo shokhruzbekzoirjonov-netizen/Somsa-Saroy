@@ -435,7 +435,7 @@ function Hero() {
 const STEPS = [
   { title: 'Taomni tanlang', text: "Menudan yoqqan taomni savatchaga qo'shing. Narx va tarkibi oldindan ko'rinib turadi." },
   { title: 'Buyurtma bering', text: "Ismingiz va raqamingizni qoldiring — buyurtma shu zahoti oshxonamizga yetib boradi." },
-  { title: 'Tayyor holda oling', text: "Kelish vaqtingizni yozing. Navbat kutmaysiz — taomingiz issiq holda tayyor turadi." },
+  { title: 'Tayyor holda oling', text: "Kelib olib keting. Navbat kutmaysiz — taomingiz issiq holda tayyor turadi." },
 ];
 
 function Steps() {
@@ -790,7 +790,7 @@ function Footer() {
 }
 
 /* ---------- Savatcha ---------- */
-const EMPTY_FORM = { name: '', phone: '', time: '', comment: '', website: '' }; // website — botlar uchun yashirin tuzoq
+const EMPTY_FORM = { name: '', phone: '', comment: '', website: '' }; // website — botlar uchun yashirin tuzoq
 // Buyurtma shu manzilga (server/index.cjs) yuboriladi va Telegram kanaliga tushadi
 const ORDER_API = '/api/order';
 
@@ -801,7 +801,6 @@ function buildOrderText(lines, total, form) {
     `Jami: ${formatPrice(total)}`,
     `Ism: ${form.name}`,
     `Telefon: ${form.phone}`,
-    `Olib ketish: ${form.time || 'imkon qadar tez'}`,
   ].join('\n');
 }
 
@@ -933,10 +932,6 @@ function CartDrawer({ open, onClose, cart }) {
               <label>
                 Telefon
                 <input required type="tel" value={form.phone} onChange={update('phone')} autoComplete="tel" placeholder="+998" />
-              </label>
-              <label>
-                Olib ketish vaqti
-                <input type="time" value={form.time} onChange={update('time')} />
               </label>
               <label>
                 Izoh (ixtiyoriy)
