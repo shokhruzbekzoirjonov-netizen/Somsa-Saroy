@@ -1,6 +1,36 @@
 /* Buyurtma logikasi - kompyuterdagi server (server/index.cjs) va Vercel (api/order.js) uchun umumiy. */
 const TELEGRAM_API = () => process.env.TELEGRAM_API || 'https://api.telegram.org';
 
+/* Sozlamalarni o'qish. Nusxalashda qo'shilib qolgan "NOMI=", qo'shtirnoq, bo'sh joylar tashlab yuboriladi,
+   ikkala qiymat joyi almashib qolgan bo'lsa ham topiladi. */
+function telegramConfig() {
+  const a = String(process.env.TELEGRAM_BOT_TOKEN || "");
+  const b = String(process.env.TELEGRAM_CHAT_ID || "");
+  const tokenRe = /\d{6,}:[A-Za-z0-9_-]{30,}/;
+  const token = (a.match(tokenRe) || b.match(tokenRe) || [""])[0];
+  const chatIn = (t) => (t.replace(tokenRe, " ").replace(/[\u2010-\u2015\u2212]/g, "-").match(/-?\d{6,}|@[A-Za-z]\w{4,}/) || [""])[0];
+  return { token, chatId: chatIn(b) || chatIn(a) };
+}
+
+async function telegramGet(method, query = "") {
+  const res = await fetch(`${TELEGRAM_API()}/bot${telegramConfig().token}/${method}${query}`, { signal: AbortSignal.timeout(8_000) });
+  return res.json().catch(() => ({}));
+}
+
+/* Xabar yubormasdan tekshirish: token va kanal to'g'rimi? (Qiymatlarning o'zi qaytarilmaydi.) */
+async function checkTelegram() {
+  const { token, chatId } = telegramConfig();
+  if (!token) return { telegram: false, problem: "TELEGRAM_BOT_TOKEN kiritilmagan yoki to'liq emas" };
+  if (!chatId) return { telegram: false, problem: "TELEGRAM_CHAT_ID kiritilmagan yoki noto'g'ri" };
+  try {
+    if (!(await telegramGet("getMe")).ok) return { telegram: false, problem: "TELEGRAM_BOT_TOKEN noto'g'ri (Telegram tanimadi)" };
+    if (!(await telegramGet("getChat", `?chat_id=${encodeURIComponent(chatId)}`)).ok) return { telegram: false, problem: "TELEGRAM_CHAT_ID noto'g'ri yoki bot kanalda emas" };
+    return { telegram: true };
+  } catch {
+    return { telegram: false, problem: "Telegram bilan aloqa yo'q" };
+  }
+}
+
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clean = (t, max) => String(t ?? '').replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max);
 const money = (n) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} so'm`;
@@ -50,10 +80,12 @@ function orderMessage(o) {
 }
 
 async function sendToTelegram(text) {
-  const res = await fetch(`${TELEGRAM_API()}/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+  const { token, chatId } = telegramConfig();
+  if (!token || !chatId) throw new Error('Telegram: token yoki chat ID sozlanmagan');
+  const res = await fetch(`${TELEGRAM_API()}/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: process.env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML', disable_web_page_preview: true }),
     signal: AbortSignal.timeout(10_000),
   });
   const data = await res.json().catch(() => ({}));
@@ -79,4 +111,4 @@ async function handleOrder(body, ip) {
   }
 }
 
-module.exports = { handleOrder };
+module.exports = { handleOrder, checkTelegram };
