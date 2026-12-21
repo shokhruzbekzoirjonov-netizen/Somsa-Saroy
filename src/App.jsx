@@ -42,7 +42,7 @@ const NAV = [
   { id: 'manzil', label: 'Manzil' },
 ];
 
-const CATEGORIES = ['Barchasi', 'Somsa', 'Osh', 'Shashlik', 'Buyurtmaga'];
+const CATEGORIES = ['Barchasi', 'Somsa', 'Osh', 'Shashlik', 'Salatlar', 'Buyurtmaga'];
 
 /* Haqiqiy menu va narxlar (so'mda).
    price — bitta (dona / porsiya / six) narxi, kg — kilogramm narxi (bo'lsa).
@@ -58,6 +58,10 @@ const MENU = [
   { id: 'qanot-shashlik', category: 'Shashlik', name: 'Qanot shashlik', desc: 'Tovuq qanotidan', unit: '1 six', price: 18000, kg: 210000, photo: 'qanot.webp' },
   { id: 'jigar-shashlik', category: 'Shashlik', name: 'Jigar shashlik', desc: 'Jigardan', unit: '1 six', price: 20000, photo: 'jigar.webp' },
   { id: 'orama-qiyma', category: 'Shashlik', name: "O'rama qiyma", desc: "Qiymadan o'rab pishiriladi", unit: '1 dona', price: 20000, photo: 'orama.webp' },
+  { id: 'banka-salat', category: 'Salatlar', name: 'Banka salat', unit: '1 porsiya', price: 10000 },
+  { id: 'shor-karam', category: 'Salatlar', name: "Sho'r karam", unit: '1 porsiya', price: 6000 },
+  { id: 'sevji-salat', category: 'Salatlar', name: 'Sevji salat', unit: '1 porsiya', price: 10000 },
+  { id: 'turp', category: 'Salatlar', name: 'Turip', unit: '1 porsiya', price: 5000 },
   { id: 'jiz', category: 'Buyurtmaga', name: 'Jiz', desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 210000, order: true, photo: 'jiz.webp' },
   { id: 'shorva', category: 'Buyurtmaga', name: "Sho'rva", desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 220000, photo: 'shorva.jpg', order: true },
 ];
@@ -632,7 +636,7 @@ function Menu({ cart }) {
         </div>
 
         <div className="menu-grid">
-          {MENU.map((item) => (
+          {MENU.filter((m) => m.photo).map((item) => (
             <MenuCard
               key={item.id}
               item={item}
@@ -641,6 +645,27 @@ function Menu({ cart }) {
             />
           ))}
         </div>
+
+        {/* Rasmsiz taomlar (salatlar) — alohida ixcham ro'yxat */}
+        {(category === CATEGORIES[0] || category === 'Salatlar') && (
+          <div className="extras">
+            <h3 className="extras__title">Salatlar</h3>
+            <ul className="extras__list">
+              {MENU.filter((m) => !m.photo).map((m) => {
+                const qty = cart.items[m.id] ?? 0;
+                return (
+                  <li key={m.id} className={`extra${qty ? ' extra--active' : ''}`}>
+                    <span className="extra__info">
+                      <span className="extra__name">{m.name}</span>
+                      <span className="extra__price">{formatPrice(m.price)}</span>
+                    </span>
+                    <QuantityControl qty={qty} name={m.name} onAdd={() => cart.add(m.id)} onRemove={() => cart.remove(m.id)} />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );
@@ -1191,6 +1216,16 @@ svg { display: block; max-width: 100%; }
 .tabs__btn[aria-pressed='true'] { background: var(--gold); color: #1a0e08; box-shadow: none; }
 
 .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+.extras { margin-top: 40px; }
+.extras__title { font-size: 24px; margin-bottom: 16px; }
+.extras__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.extra { display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 14px 14px 14px 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); transition: border-color .25s; }
+.extra:hover { border-color: var(--line2); }
+.extra--active { border-color: var(--gold); }
+.extra__info { flex: 1; display: grid; gap: 4px; }
+.extra .qty { flex: none; }
+.extra__name { font: 700 17px var(--font-display); color: #fff4e0; line-height: 1.2; }
+.extra__price { font: 800 15px var(--font-display); color: var(--gold); white-space: nowrap; }
 .card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); transition: border-color .25s, background .25s, transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s; }
 .card:hover { border-color: var(--line2); background: #1c1612; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 90%); }
 .card--active { border-color: var(--gold); }
