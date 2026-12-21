@@ -65,13 +65,18 @@ function parseOrder(body) {
   return { name, phone, comment, delivery, address, items };
 }
 
+// Har 1 kg shashlikka 1 ta 1.5 L Pepsi sovg'a
+const pepsiGifts = (items) => items.filter((i) => /shashlik \(1 kg\)$/i.test(i.name)).reduce((s, i) => s + i.qty, 0);
+
 function orderMessage(o) {
+  const gifts = pepsiGifts(o.items);
   const total = o.items.reduce((s, i) => s + i.qty * i.price, 0);
   const when = new Date().toLocaleString('uz-UZ', { timeZone: 'Asia/Tashkent', hour12: false });
   return [
     '🛎 <b>Yangi buyurtma — Somsa Saroy</b>',
     '',
     ...o.items.map((i) => `• ${esc(i.name)} × ${i.qty} = ${money(i.qty * i.price)}`),
+    ...(gifts ? [`🎁 Sovg'a: Pepsi 1.5 L × ${gifts}`] : []),
     '',
     `💰 <b>Jami: ${money(total)}</b>`,
     `👤 ${esc(o.name)}`,

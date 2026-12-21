@@ -62,7 +62,7 @@ const MENU = [
   { id: 'shor-karam', category: 'Salatlar', name: "Sho'r karam", unit: '1 porsiya', price: 6000 },
   { id: 'sevji-salat', category: 'Salatlar', name: 'Sevji salat', unit: '1 porsiya', price: 10000 },
   { id: 'turp', category: 'Salatlar', name: 'Turip', unit: '1 porsiya', price: 5000 },
-  { id: 'jiz', category: 'Buyurtmaga', name: 'Jiz', desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 210000, order: true, photo: 'jiz.webp' },
+  { id: 'jiz', category: 'Buyurtmaga', name: 'Jiz', desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 240000, order: true, photo: 'jiz.webp' },
   { id: 'shorva', category: 'Buyurtmaga', name: "Sho'rva", desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 220000, photo: 'shorva.jpg', order: true },
 ];
 
@@ -178,6 +178,11 @@ function cartReducer(state, action) {
   }
 }
 
+// Har 1 kg shashlikka 1 ta 1.5 L Pepsi sovg'a
+const GIFT = 'Pepsi 1.5 L';
+const hasGift = (v) => v.key.endsWith('@kg') && v.item.category === 'Shashlik';
+const giftCount = (lines) => lines.filter((l) => l.gift).reduce((s, l) => s + l.qty, 0);
+
 function useCart() {
   const [items, dispatch] = useReducer(cartReducer, undefined, loadCart);
 
@@ -197,6 +202,7 @@ function useCart() {
       price: v.price,
       qty: items[v.key],
       subtotal: v.price * items[v.key],
+      gift: hasGift(v),
     })),
     [items]
   );
@@ -205,6 +211,7 @@ function useCart() {
     items,
     lines,
     count: lines.reduce((s, l) => s + l.qty, 0),
+    gifts: giftCount(lines),
     total: lines.reduce((s, l) => s + l.subtotal, 0),
     add: (id) => dispatch({ type: 'add', id }),
     remove: (id) => dispatch({ type: 'remove', id }),
@@ -523,12 +530,13 @@ function QuantityControl({ qty, name, onAdd, onRemove }) {
   );
 }
 
-function PriceRow({ label, price, qty, name, onAdd, onRemove }) {
+function PriceRow({ label, price, gift, qty, name, onAdd, onRemove }) {
   return (
     <div className="card__row">
       <span className="card__pp">
         <span className="card__unit">{label}</span>
         <span className="card__price">{formatPrice(price)}</span>
+        {gift && <span className="card__gift">+ {GIFT} sovg'a</span>}
       </span>
       <QuantityControl qty={qty} name={`${name}, ${label}`} onAdd={onAdd} onRemove={onRemove} />
     </div>
@@ -563,6 +571,7 @@ function MenuCard({ item, cart, visible }) {
               key={v.key}
               label={v.label}
               price={v.price}
+              gift={hasGift(v)}
               qty={cart.items[v.key] ?? 0}
               name={item.name}
               onAdd={() => cart.add(v.key)}
@@ -624,7 +633,7 @@ function Menu({ cart }) {
             <p className="eyebrow">Menu</p>
             <h2 className="section__title">Bugun nima yeymiz?</h2>
           </div>
-          <p className="note">Kilogrammlab ham olish mumkin. Jiz va sho'rva faqat oldindan buyurtma bilan.</p>
+          <p className="note">Har 1 kg shashlikka 1.5 L Pepsi sovg'a. Jiz va sho'rva faqat oldindan buyurtma bilan.</p>
         </div>
 
         <div className="tabs" role="group" aria-label="Kategoriyalar">
@@ -845,6 +854,7 @@ function buildOrderText(lines, total, form) {
   return [
     `${SITE.name} — yangi buyurtma`,
     ...lines.map((l) => `• ${l.name} × ${l.qty} = ${formatPrice(l.subtotal)}`),
+    ...(giftCount(lines) ? [`Sovg'a: ${GIFT} × ${giftCount(lines)}`] : []),
     `Jami: ${formatPrice(total)}`,
     `Ism: ${form.name}`,
     `Telefon: ${form.phone}`,
@@ -966,6 +976,15 @@ function CartDrawer({ open, onClose, cart }) {
                   <QuantityControl qty={l.qty} name={l.name} onAdd={() => cart.add(l.key)} onRemove={() => cart.remove(l.key)} />
                 </li>
               ))}
+              {cart.gifts > 0 && (
+                <li className="drawer__gift">
+                  <div>
+                    <strong>🎁 {GIFT} × {cart.gifts}</strong>
+                    <span>Sovg'a — har 1 kg shashlikka bittadan</span>
+                  </div>
+                  <b>0 so'm</b>
+                </li>
+              )}
             </ul>
 
             <div className="drawer__total">
@@ -1245,6 +1264,8 @@ svg { display: block; max-width: 100%; }
 .card__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-height: 64px; padding-block: 8px; border-top: 1px solid var(--line); }
 .card__row .qty { margin-left: auto; }
 .card__pp { display: grid; gap: 1px; }
+.card__gift { margin-top: 2px; font: 700 12px var(--font-body); color: #7fd39a; }
+.drawer__gift b { font: 800 14px var(--font-display); color: #7fd39a; white-space: nowrap; }
 .card__unit { font: 500 13px var(--font-mono); color: var(--muted); white-space: nowrap; }
 .card__price { font: 800 17px var(--font-display); color: var(--gold); white-space: nowrap; }
 .card__tag--order { background: var(--blue); }
