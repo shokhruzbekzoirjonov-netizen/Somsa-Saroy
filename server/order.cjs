@@ -50,8 +50,11 @@ function parseOrder(body) {
   const name = clean(body.name, 60);
   const phone = clean(body.phone, 25);
   const comment = clean(body.comment, 300);
+  const delivery = body.delivery === true;
+  const address = delivery ? clean(body.address, 200) : '';
   if (!name) return { error: 'Ismingizni kiriting.' };
   if (phone.replace(/\D/g, '').length < 7) return { error: "Telefon raqamini to'g'ri kiriting." };
+  if (delivery && address.length < 5) return { error: "Yetkazib berish manzilini to'liq yozing." };
   if (!Array.isArray(body.items) || !body.items.length || body.items.length > 30) return { error: "Savatcha bo'sh." };
   const items = body.items.map((i) => Object(i)).map((i) => ({
     name: clean(i.name, 60),
@@ -59,7 +62,7 @@ function parseOrder(body) {
     price: Math.min(10_000_000, Math.max(0, Number(i.price) || 0)),
   }));
   if (items.some((i) => !i.name || !i.qty)) return { error: "Savatcha noto'g'ri." };
-  return { name, phone, comment, items };
+  return { name, phone, comment, delivery, address, items };
 }
 
 function orderMessage(o) {
@@ -73,6 +76,7 @@ function orderMessage(o) {
     `💰 <b>Jami: ${money(total)}</b>`,
     `👤 ${esc(o.name)}`,
     `📞 ${esc(o.phone)}`,
+    o.delivery ? `🚚 <b>Yetkazib berish:</b> ${esc(o.address)}` : '🏃 Olib ketadi',
     ...(o.comment ? [`💬 ${esc(o.comment)}`] : []),
     '',
     `<i>${esc(when)}</i>`,

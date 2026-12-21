@@ -811,7 +811,8 @@ function Footer() {
 }
 
 /* ---------- Savatcha ---------- */
-const EMPTY_FORM = { name: '', phone: '', comment: '', website: '' }; // website — botlar uchun yashirin tuzoq
+// website — botlar uchun yashirin tuzoq; delivery — true bo'lsa, buyurtma address manziliga yetkaziladi
+const EMPTY_FORM = { name: '', phone: '', delivery: false, address: '', comment: '', website: '' };
 // Buyurtma shu manzilga (server/index.cjs) yuboriladi va Telegram kanaliga tushadi
 const ORDER_API = '/api/order';
 
@@ -822,6 +823,8 @@ function buildOrderText(lines, total, form) {
     `Jami: ${formatPrice(total)}`,
     `Ism: ${form.name}`,
     `Telefon: ${form.phone}`,
+    form.delivery ? `Yetkazib berish: ${form.address}` : 'Olib ketadi',
+    ...(form.comment ? [`Izoh: ${form.comment}`] : []),
   ].join('\n');
 }
 
@@ -954,6 +957,28 @@ function CartDrawer({ open, onClose, cart }) {
                 Telefon
                 <input required type="tel" value={form.phone} onChange={update('phone')} autoComplete="tel" placeholder="+998" />
               </label>
+              <div className="ship" role="group" aria-label="Qanday olasiz">
+                <button type="button" className="ship__btn" aria-pressed={!form.delivery} onClick={() => setForm((f) => ({ ...f, delivery: false }))}>
+                  Olib ketaman
+                </button>
+                <button type="button" className="ship__btn" aria-pressed={form.delivery} onClick={() => setForm((f) => ({ ...f, delivery: true }))}>
+                  Yetkazib bering
+                </button>
+              </div>
+              {form.delivery && (
+                <label>
+                  Yetkazib berish manzili
+                  <textarea
+                    required
+                    rows={3}
+                    value={form.address}
+                    onChange={update('address')}
+                    maxLength={200}
+                    autoComplete="street-address"
+                    placeholder="Mahalla, ko'cha, uy raqami, mo'ljal"
+                  />
+                </label>
+              )}
               <label>
                 Izoh (ixtiyoriy)
                 <input value={form.comment} onChange={update('comment')} maxLength={300} placeholder="Masalan: achchiq bo'lmasin" />
@@ -1182,7 +1207,8 @@ svg { display: block; max-width: 100%; }
 .card__title { font-size: 19px; font-weight: 600; }
 .card__desc { flex: 1; margin: 0; color: #c9b8a0; font-size: 15px; }
 .card__prices { display: grid; margin-top: 8px; }
-.card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; border-top: 1px solid var(--line); }
+.card__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-height: 64px; padding-block: 8px; border-top: 1px solid var(--line); }
+.card__row .qty { margin-left: auto; }
 .card__pp { display: grid; gap: 1px; }
 .card__unit { font: 500 13px var(--font-mono); color: var(--muted); white-space: nowrap; }
 .card__price { font: 800 17px var(--font-display); color: var(--gold); white-space: nowrap; }
@@ -1261,6 +1287,12 @@ svg { display: block; max-width: 100%; }
 .drawer__form { display: grid; gap: 14px; }
 .drawer__form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .drawer__form input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); font: 16px var(--font-body); }
+.drawer__form textarea { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--surface); color: var(--ink); font: 16px/1.4 var(--font-body); resize: vertical; min-height: 84px; }
+.drawer__form textarea:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 4px rgb(242 182 50 / 16%); }
+.ship { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line2); }
+.ship__btn { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 700 15px var(--font-body); cursor: pointer; transition: background .2s, color .2s; }
+.ship__btn:hover { color: var(--ink); }
+.ship__btn[aria-pressed="true"] { background: var(--gold); color: #1a0e08; }
 .drawer__form input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 4px rgb(242 182 50 / 16%); }
 .drawer__result { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--surface); border: 1px dashed var(--line2); }
 .drawer__result p { margin: 0; font-weight: 600; }
