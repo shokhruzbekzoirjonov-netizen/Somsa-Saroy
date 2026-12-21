@@ -42,60 +42,46 @@ const NAV = [
   { id: 'manzil', label: 'Manzil' },
 ];
 
-const CATEGORIES = ['Barchasi', 'Somsa', 'Birinchi taomlar', 'Ikkinchi taomlar', 'Ichimliklar'];
+const CATEGORIES = ['Barchasi', 'Somsa', 'Osh', 'Shashlik', 'Buyurtmaga'];
 
-// Narxlar (so'mda), taomlar va tarkiblar — namuna. Haqiqiy retsept bilan almashtiring.
-const I = (name, color) => ({ name, color });
-const C = {
-  qoy: '#b0643a', mol: '#a8402e', dumba: '#f1e3c4', piyoz: '#d6b4e3', xamir: '#e8c27a', zira: '#6b4a2b', tuz: '#e8e8e8',
-  murch: '#3a2f28', kartoshka: '#f0d27a', sabzi: '#ff8c2e', pomidor: '#e5412d', kokat: '#5fae4e', bolgar: '#3fa14a',
-  sarimsoq: '#fff6e4', guruch: '#f6ecdc', nohat: '#e6c88a', suv: '#8ec5ff', limon: '#ffe27a', kokchoy: '#9fc24a',
-  qorachoy: '#7a3416', qatiq: '#f7f3e8', yalpiz: '#3f9e6b', kumir: '#ff5a36',
-};
-
+/* Haqiqiy menu va narxlar (so'mda).
+   price — bitta (dona / porsiya / six) narxi, kg — kilogramm narxi (bo'lsa).
+   photo — public/img dagi rasm; yo'q bo'lsa kartochkada logotipli zaxira rasm chiqadi.
+   Yangi rasm qo'shish: faylni public/img ga tashlang va shu yerda photo: 'fayl-nomi' deb yozing. */
 const MENU = [
-  { id: 'somsa-qoy', category: 'Somsa', name: "Qo'y go'shtli somsa", desc: "Faqat qo'y go'shtidan tayyorlanadi", price: 9000,
-    ingredients: [I("Qo'y go'shti", C.qoy), I("Dumba yog'i", C.dumba), I('Piyoz', C.piyoz), I('Un (qatlamli xamir)', C.xamir), I('Zira', C.zira), I('Tuz', C.tuz)] },
-  { id: 'somsa-mol', category: 'Somsa', name: "Mol go'shtli somsa", desc: "Faqat mol go'shtidan tayyorlanadi", price: 8000,
-    ingredients: [I("Mol go'shti", C.mol), I('Piyoz', C.piyoz), I('Un (qatlamli xamir)', C.xamir), I('Zira', C.zira), I('Qora murch', C.murch), I('Tuz', C.tuz)] },
-  { id: 'shorva', category: 'Birinchi taomlar', name: "Sho'rva", desc: "Qaynoq go'sht va sabzavotli sho'rva", price: 28000,
-    ingredients: [I("Go'sht", C.qoy), I('Kartoshka', C.kartoshka), I('Sabzi', C.sabzi), I('Piyoz', C.piyoz), I('Pomidor', C.pomidor), I("Ko'katlar", C.kokat)] },
-  { id: 'lagmon', category: 'Birinchi taomlar', name: "Lag'mon", desc: "Go'sht va sabzavotli an'anaviy lag'mon", price: 30000,
-    ingredients: [I("Lag'mon xamiri", C.xamir), I("Go'sht", C.qoy), I("Bolgar qalampiri", C.bolgar), I('Sabzi', C.sabzi), I('Piyoz', C.piyoz), I('Sarimsoq', C.sarimsoq)] },
-  { id: 'mastava', category: 'Birinchi taomlar', name: 'Mastava', desc: "Guruch va sabzavotli quyuq sho'rva", price: 25000,
-    ingredients: [I('Guruch', C.guruch), I("Go'sht", C.qoy), I('Kartoshka', C.kartoshka), I('Sabzi', C.sabzi), I('Pomidor', C.pomidor), I("Ko'katlar", C.kokat)] },
-  { id: 'chuchvara', category: 'Birinchi taomlar', name: 'Chuchvara', desc: "Go'shtli mayda chuchvara, qaynoq sho'rvada", price: 28000,
-    ingredients: [I('Xamir', C.xamir), I("Go'shtli qiyma", C.qoy), I('Piyoz', C.piyoz), I("Sho'rva", C.suv), I("Ko'katlar", C.kokat), I('Qora murch', C.murch)] },
-  { id: 'osh', category: 'Ikkinchi taomlar', name: 'Osh (palov)', desc: "Qozonda pishirilgan, go'sht va sabzi bilan", price: 35000,
-    ingredients: [I('Guruch', C.guruch), I("Go'sht", C.qoy), I('Sabzi', C.sabzi), I('Piyoz', C.piyoz), I("No'xat", C.nohat), I('Zira', C.zira), I('Sarimsoq', C.sarimsoq)] },
-  { id: 'manti', category: 'Ikkinchi taomlar', name: 'Manti', desc: "Bug'da pishirilgan go'shtli manti, 5 dona", price: 30000,
-    ingredients: [I('Xamir', C.xamir), I("Go'shtli qiyma", C.qoy), I('Piyoz', C.piyoz), I('Qora murch', C.murch), I('Zira', C.zira), I('Tuz', C.tuz)] },
-  { id: 'shashlik', category: 'Ikkinchi taomlar', name: 'Shashlik', desc: "Ko'mirda pishirilgan sixli kabob, 1 six", price: 15000,
-    ingredients: [I("Go'sht", C.qoy), I('Piyoz', C.piyoz), I('Tuz', C.tuz), I('Qora murch', C.murch), I('Zira', C.zira), I("Ko'mir olovi", C.kumir)] },
-  { id: 'dimlama', category: 'Ikkinchi taomlar', name: 'Dimlama', desc: "Go'sht va sabzavotlar, past olovda damlangan", price: 38000,
-    ingredients: [I("Go'sht", C.qoy), I('Kartoshka', C.kartoshka), I('Sabzi', C.sabzi), I('Piyoz', C.piyoz), I('Pomidor', C.pomidor), I('Bolgar qalampiri', C.bolgar), I('Sarimsoq', C.sarimsoq)] },
-  { id: 'kokchoy', category: 'Ichimliklar', name: "Ko'k choy", desc: 'Choynakda, ikki kishilik', price: 4000,
-    ingredients: [I("Ko'k choy bargi", C.kokchoy), I('Qaynoq suv', C.suv)] },
-  { id: 'qorachoy', category: 'Ichimliklar', name: 'Qora choy limon bilan', desc: "Choynakda, limon bo'lagi bilan", price: 5000,
-    ingredients: [I('Qora choy bargi', C.qorachoy), I('Qaynoq suv', C.suv), I('Limon', C.limon)] },
-  { id: 'ayron', category: 'Ichimliklar', name: 'Ayron', desc: 'Uyda tayyorlangan, sovuq', price: 6000,
-    ingredients: [I('Qatiq', C.qatiq), I('Sovuq suv', C.suv), I('Tuz', C.tuz), I('Yalpiz / ukrop', C.yalpiz)] },
+  { id: 'somsa-qoy', category: 'Somsa', name: "Qo'y go'shtli somsa", desc: "Faqat qo'y go'shtidan, qatlamli xamirda", unit: '1 dona', price: 20000, photo: 'somsa-qoy.jpg' },
+  { id: 'somsa-mol', category: 'Somsa', name: "Mol go'shtli somsa", desc: "Faqat mol go'shtidan, qatlamli xamirda", unit: '1 dona', price: 16000, photo: 'somsa-mol.jpg' },
+  { id: 'osh', category: 'Osh', name: 'Osh', desc: 'Bonusiga: non, salat va choy', unit: '1 porsiya', price: 35000, kg: 340000, photo: 'osh.jpg' },
+  { id: 'qiyma-shashlik', category: 'Shashlik', name: 'Qiyma shashlik', desc: "Mol go'shtidan", unit: '1 six', price: 17000, kg: 170000, photo: 'shashlik.jpg' },
+  { id: 'koska-shashlik', category: 'Shashlik', name: "Ko'ska shashlik", desc: "Bo'lak go'shtdan, ko'mirda pishiriladi", unit: '1 six', price: 35000, kg: 210000, photo: 'koska.webp' },
+  { id: 'tovuq-shashlik', category: 'Shashlik', name: 'Tovuq shashlik', desc: "Tovuq go'shtidan", unit: '1 six', price: 18000, kg: 70000, photo: 'tovuq.webp' },
+  { id: 'qanot-shashlik', category: 'Shashlik', name: 'Qanot shashlik', desc: 'Tovuq qanotidan', unit: '1 six', price: 18000, kg: 210000, photo: 'qanot.webp' },
+  { id: 'jigar-shashlik', category: 'Shashlik', name: 'Jigar shashlik', desc: 'Jigardan', unit: '1 six', price: 20000, photo: 'jigar.webp' },
+  { id: 'orama-qiyma', category: 'Shashlik', name: "O'rama qiyma", desc: "Qiymadan o'rab pishiriladi", unit: '1 dona', price: 20000, photo: 'orama.webp' },
+  { id: 'jiz', category: 'Buyurtmaga', name: 'Jiz', desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 210000, order: true, photo: 'jiz.webp' },
+  { id: 'shorva', category: 'Buyurtmaga', name: "Sho'rva", desc: 'Faqat oldindan buyurtma bilan tayyorlanadi', unit: 'buyurtma', price: 220000, photo: 'shorva.jpg', order: true },
 ];
+
+// Savatchadagi har bir tanlov: "osh" — porsiya, "osh@kg" — kilogramm
+const VARIANTS = MENU.flatMap((m) => [
+  { key: m.id, item: m, label: m.unit, price: m.price },
+  ...(m.kg ? [{ key: `${m.id}@kg`, item: m, label: '1 kg', price: m.kg }] : []),
+]);
 
 const FEATURES = [
   { title: "Faqat ikki xil go'sht", text: "Qo'y yoki mol — boshqasi yo'q. Shuning uchun har safar o'sha tanish, sevimli ta'm: bir tishlaysiz va farqini sezasiz." },
   { title: 'Qatlam-qatlam xamir', text: "Xamir qatlamlab yoyiladi va qizarguncha pishiriladi — usti qarsildoq, ichi sershira bo'lib chiqadi." },
-  { title: 'Butun bir dasturxon', text: "Somsadan tashqari osh, lag'mon, sho'rva, manti, shashlik va dimlama — oilangiz bilan to'yib ovqatlanasiz." },
+  { title: 'Butun bir dasturxon', text: "Somsadan tashqari osh va olti xil shashlik, buyurtmaga esa jiz va sho'rva — oilangiz bilan to'yib ovqatlanasiz." },
   { title: 'Navbatsiz buyurtma', text: "Saytda bir daqiqada buyurtma bering. U zahoti oshxonaga yetib boradi, kelganingizda esa tayyor turadi." },
 ];
 
 const STATS = [
   { count: 2, unit: '', label: "xil go'sht: qo'y va mol" },
-  { count: MENU.length, unit: '', label: 'xil taom va ichimlik' },
+  { count: MENU.length, unit: '', label: 'xil taom' },
   { count: 3, unit: '', label: 'qadamda onlayn buyurtma' },
 ];
 
-const photoSrc = (id) => `${process.env.PUBLIC_URL}/img/${id}.jpg`;
+const photoSrc = (id) => `${process.env.PUBLIC_URL}/img/${MENU.find((m) => m.id === id)?.photo}`;
 const formatPrice = (n) => `${n.toLocaleString('ru-RU').replace(/ |,/g, ' ')} so'm`;
 
 /* ====================================================================
@@ -200,7 +186,14 @@ function useCart() {
   }, [items]);
 
   const lines = useMemo(
-    () => MENU.filter((m) => items[m.id]).map((m) => ({ ...m, qty: items[m.id], subtotal: m.price * items[m.id] })),
+    () => VARIANTS.filter((v) => items[v.key]).map((v) => ({
+      key: v.key,
+      id: v.item.id,
+      name: v.key === v.item.id && !v.item.kg ? v.item.name : `${v.item.name} (${v.label})`,
+      price: v.price,
+      qty: items[v.key],
+      subtotal: v.price * items[v.key],
+    })),
     [items]
   );
 
@@ -302,7 +295,7 @@ const dishById = (id) => MENU.find((m) => m.id === id);
 const HERO_SHOTS = [
   { id: 'somsa-qoy', cls: 'main' },
   { id: 'osh', cls: 'b' },
-  { id: 'shashlik', cls: 'c' },
+  { id: 'koska-shashlik', cls: 'c' },
 ];
 const PERKS = ["Faqat qo'y va mol go'shti", 'Buyurtma — 1 daqiqada', 'Kelganingizda tayyor'];
 
@@ -370,7 +363,7 @@ function Hero() {
           <h1 className="hero__title">Tandirdan uzilgan issiq somsa</h1>
           <p className="hero__lead hero__fade">
             Qatlam-qatlam qarsildoq xamir, ichida sershira go'sht va piyoz. Somsamiz faqat qo'y va mol go'shtidan
-            tayyorlanadi — yonida esa osh, lag'mon, sho'rva va shashlik. Saytdan buyurtma bering, kelganingizda
+            tayyorlanadi — yonida esa osh va olti xil shashlik. Saytdan buyurtma bering, kelganingizda
             dasturxoningiz tayyor bo'ladi.
           </p>
           <div className="hero__cta hero__fade">
@@ -526,22 +519,52 @@ function QuantityControl({ qty, name, onAdd, onRemove }) {
   );
 }
 
-function MenuCard({ item, qty, visible, onAdd, onRemove }) {
+function PriceRow({ label, price, qty, name, onAdd, onRemove }) {
   return (
-    <article className={`card${qty ? ' card--active' : ''}${visible ? '' : ' card--off'}`}>
-      <div className="card__media">
-        <img src={photoSrc(item.id)} alt={item.name} loading="lazy" decoding="async" draggable="false" />
+    <div className="card__row">
+      <span className="card__pp">
+        <span className="card__unit">{label}</span>
+        <span className="card__price">{formatPrice(price)}</span>
+      </span>
+      <QuantityControl qty={qty} name={`${name}, ${label}`} onAdd={onAdd} onRemove={onRemove} />
+    </div>
+  );
+}
+
+function MenuCard({ item, cart, visible }) {
+  const rows = VARIANTS.filter((v) => v.item === item);
+  const inCart = rows.reduce((s, v) => s + (cart.items[v.key] ?? 0), 0);
+  return (
+    <article className={`card${inCart ? ' card--active' : ''}${visible ? '' : ' card--off'}`}>
+      <div className={`card__media${item.photo ? '' : ' card__media--empty'}`}>
+        {item.photo ? (
+          <img src={photoSrc(item.id)} alt={item.name} loading="lazy" decoding="async" draggable="false" />
+        ) : (
+          <div className="card__ph" aria-hidden="true">
+            <img src={`${process.env.PUBLIC_URL}/img/logo-icon.svg`} alt="" />
+            <span>{item.name}</span>
+          </div>
+        )}
         {item.category === 'Somsa' && <span className="card__tag">Saroy tanlovi</span>}
-        {qty > 0 && <span className="card__qty">Savatchada: {qty}</span>}
+        {item.order && <span className="card__tag card__tag--order">Oldindan buyurtma</span>}
+        {inCart > 0 && <span className="card__qty">Savatchada: {inCart}</span>}
       </div>
       <div className="card__body">
-        <span className="card__cat">{item.category}</span>
+        <span className="card__cat">{item.category === 'Buyurtmaga' ? 'Buyurtmaga tayyorlanadi' : item.category}</span>
         <h3 className="card__title">{item.name}</h3>
         <p className="card__desc">{item.desc}</p>
-        <p className="card__ing"><b>Tarkibi:</b> {item.ingredients.map((i) => i.name).join(', ')}</p>
-        <div className="card__footer">
-          <span className="card__price">{formatPrice(item.price)}</span>
-          <QuantityControl qty={qty} name={item.name} onAdd={onAdd} onRemove={onRemove} />
+        <div className="card__prices">
+          {rows.map((v) => (
+            <PriceRow
+              key={v.key}
+              label={v.label}
+              price={v.price}
+              qty={cart.items[v.key] ?? 0}
+              name={item.name}
+              onAdd={() => cart.add(v.key)}
+              onRemove={() => cart.remove(v.key)}
+            />
+          ))}
         </div>
       </div>
     </article>
@@ -597,7 +620,7 @@ function Menu({ cart }) {
             <p className="eyebrow">Menu</p>
             <h2 className="section__title">Bugun nima yeymiz?</h2>
           </div>
-          <p className="note">Taomlar va narxlar namuna sifatida berilgan.</p>
+          <p className="note">Kilogrammlab ham olish mumkin. Jiz va sho'rva faqat oldindan buyurtma bilan.</p>
         </div>
 
         <div className="tabs" role="group" aria-label="Kategoriyalar">
@@ -613,10 +636,8 @@ function Menu({ cart }) {
             <MenuCard
               key={item.id}
               item={item}
-              qty={cart.items[item.id] ?? 0}
+              cart={cart}
               visible={category === CATEGORIES[0] || item.category === category}
-              onAdd={() => cart.add(item.id)}
-              onRemove={() => cart.remove(item.id)}
             />
           ))}
         </div>
@@ -853,7 +874,7 @@ function CartDrawer({ open, onClose, cart }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           ...form,
-          items: cart.lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
+          items: cart.lines.map((l) => ({ id: l.key, name: l.name, qty: l.qty, price: l.price })),
         }),
         signal: AbortSignal.timeout(12000),
       });
@@ -909,12 +930,12 @@ function CartDrawer({ open, onClose, cart }) {
           <>
             <ul className="drawer__lines">
               {cart.lines.map((l) => (
-                <li key={l.id}>
+                <li key={l.key}>
                   <div>
                     <strong>{l.name}</strong>
                     <span>{formatPrice(l.subtotal)}</span>
                   </div>
-                  <QuantityControl qty={l.qty} name={l.name} onAdd={() => cart.add(l.id)} onRemove={() => cart.remove(l.id)} />
+                  <QuantityControl qty={l.qty} name={l.name} onAdd={() => cart.add(l.key)} onRemove={() => cart.remove(l.key)} />
                 </li>
               ))}
             </ul>
@@ -1160,8 +1181,16 @@ svg { display: block; max-width: 100%; }
 .card__cat { font-size: 13px; color: var(--muted); }
 .card__title { font-size: 19px; font-weight: 600; }
 .card__desc { flex: 1; margin: 0; color: #c9b8a0; font-size: 15px; }
-.card__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
-.card__price { font: 800 18px var(--font-display); color: var(--gold); }
+.card__prices { display: grid; margin-top: 8px; }
+.card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 64px; border-top: 1px solid var(--line); }
+.card__pp { display: grid; gap: 1px; }
+.card__unit { font: 500 13px var(--font-mono); color: var(--muted); white-space: nowrap; }
+.card__price { font: 800 17px var(--font-display); color: var(--gold); white-space: nowrap; }
+.card__tag--order { background: var(--blue); }
+.card__media--empty { background: radial-gradient(120% 90% at 50% 0%, rgb(242 182 50 / 22%), transparent 60%), linear-gradient(160deg, #2a1a0f, #140c07); }
+.card__ph { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 16px; }
+.card__ph img { width: 64px; height: 64px; object-fit: contain; transform: none; opacity: .9; }
+.card__ph span { font: 800 18px var(--font-display); color: #fff4e0; letter-spacing: -.01em; }
 
 .qty { display: flex; align-items: center; gap: 6px; }
 .qty__btn { width: 44px; height: 44px; border: 0; border-radius: 50%; cursor: pointer; background: var(--gold); color: #1a0e08; font: 700 22px var(--font-body); transition: background .2s; }
